@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referral App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <a href="https://www.instagram.com/kamao_smartly?igsh=ZDIzMWVjNXR6MDZk" target="_blank" class="fixed top-4 right-4 bg-purple-600 text-white rounded-full p-3 shadow-lg hover:bg-purple-700 transition duration-300 z-50">
+        Follow on Instagram
+    </a>
+
+    <h1 class="text-3xl font-bold text-center text-gray-800 my-8">Vijx Earn Referrals</h1>
+
+    <form id="referral-form" class="bg-white p-6 rounded-lg shadow-md mb-8">
+        <h2 class="text-2xl font-semibold mb-4 text-gray-700">Add New Referral</h2>
+        
+        <div class="mb-4">
+            <label for="app-name" class="block text-gray-700 font-medium mb-1">App Name</label>
+            <input type="text" id="app-name" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </div>
+        
+        <div class="mb-4">
+            <label for="referral-link" class="block text-gray-700 font-medium mb-1">Referral Link</label>
+            <input type="url" id="referral-link" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </div>
+        
+        <div class="mb-4">
+            <label for="income-info" class="block text-gray-700 font-medium mb-1">Referral Income Info</label>
+            <input type="text" id="income-info" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </div>
+        
+        <div class="mb-4">
+            <label for="terms-conditions" class="block text-gray-700 font-medium mb-1">Terms & Conditions</label>
+            <textarea id="terms-conditions" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+        </div>
+        
+        <button type="submit" class="w-full bg-purple-600 text-white font-semibold py-2 rounded-md shadow-md hover:bg-purple-700 transition duration-300">Add Referral</button>
+    </form>
+
+    <div id="referrals-list" class="space-y-4">
+        </div>
+
+    <script>
+        const form = document.getElementById('referral-form');
+        const referralsList = document.getElementById('referrals-list');
+        let referrals = JSON.parse(localStorage.getItem('referrals')) || [];
+
+        function renderReferrals() {
+            referralsList.innerHTML = '';
+            referrals.forEach((referral, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-lg shadow-md';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-xl font-bold text-purple-700">${referral.appName}</h3>
+                        <div class="flex space-x-2">
+                            <button onclick="editReferral(${index})" class="bg-blue-500 text-white p-2 rounded-full hover:bg-blue-600 transition duration-300 w-8 h-8 flex items-center justify-center text-sm">✏️</button>
+                            <button onclick="deleteReferral(${index})" class="bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition duration-300 w-8 h-8 flex items-center justify-center text-sm">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <p class="text-gray-600 font-medium">Income:</p>
+                        <p class="text-gray-800">${referral.incomeInfo}</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-gray-600 font-medium">Link:</p>
+                        <div class="flex items-center space-x-2">
+                            <a href="${referral.referralLink}" target="_blank" class="text-purple-500 hover:underline truncate">${referral.referralLink}</a>
+                            <button onclick="copyToClipboard('${referral.referralLink}')" class="bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-xs hover:bg-gray-300 transition duration-300">Copy</button>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="flex justify-between items-center cursor-pointer" onclick="toggleTerms(${index})">
+                            <p class="font-medium text-gray-600">Terms & Conditions:</p>
+                            <span class="terms-toggle text-gray-500">▼</span>
+                        </div>
+                        <div id="terms-content-${index}" class="terms-content mt-2 text-gray-800 hidden">
+                            <p>${referral.termsConditions}</p>
+                        </div>
+                    </div>
+                `;
+                referralsList.appendChild(card);
+            });
+        }
+
+        function toggleTerms(index) {
+            const content = document.getElementById(`terms-content-${index}`);
+            content.classList.toggle('hidden');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Link copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+
+        function saveReferrals() {
+            localStorage.setItem('referrals', JSON.stringify(referrals));
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newReferral = {
+                appName: document.getElementById('app-name').value,
+                referralLink: document.getElementById('referral-link').value,
+                incomeInfo: document.getElementById('income-info').value,
+                termsConditions: document.getElementById('terms-conditions').value
+            };
+            referrals.unshift(newReferral);
+            saveReferrals();
+            renderReferrals();
+            form.reset();
+        });
+
+        function deleteReferral(index) {
+            referrals.splice(index, 1);
+            saveReferrals();
+            renderReferrals();
+        }
+
+        function editReferral(index) {
+            const referralToEdit = referrals[index];
+            document.getElementById('app-name').value = referralToEdit.appName;
+            document.getElementById('referral-link').value = referralToEdit.referralLink;
+            document.getElementById('income-info').value = referralToEdit.incomeInfo;
+            document.getElementById('terms-conditions').value = referralToEdit.termsConditions;
+            
+            // Delete the old entry after populating the form
+            deleteReferral(index);
+        }
+
+        // Initial render
+        renderReferrals();
+    </script>
+</body>
+</html>
